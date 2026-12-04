@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en-GB" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dog Walkers of Davenham (concept) - E, The Walk</title>
+<meta name="description" content="Dog walking, puppy visits and pet sitting within three miles of Davenham, Northwich. £17.00 an hour. Call Ann and Andy on 07919 356 457.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --ground:#CDE7D1; --ink:#15231B; --green:#1C3B2A; --red:#BF3F17; --paper:#FBFCF9; --mute:#4a5a50; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 1.02rem/1.5 "Hanken Grotesk", system-ui, sans-serif; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.bar { position: sticky; z-index: 3; top: 0; height: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0 max(4vw, .9rem); pointer-events: none; }
+.bar > * { pointer-events: auto; margin-top: .8rem; }
+.bar .btn { margin-top: 1.05rem; }
+.mark { font: 800 1.6rem/.98 "Gabarito", sans-serif; letter-spacing: -.015em; color: var(--green); text-decoration: none; text-shadow: 0 0 .5em var(--ground), 0 0 .2em var(--ground); }
+.mark span { color: var(--red); }
+.btn { display: inline-block; font: 600 .95rem/1 "Hanken Grotesk", sans-serif; padding: .8rem 1.15rem; border-radius: 999px; background: var(--red); color: #fff; text-decoration: none; white-space: nowrap; transition: transform .15s ease, background .15s ease; }
+.btn:hover { background: #a63512; }
+.btn:active { transform: scale(.97); }
+.btn.quiet { background: transparent; color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+.btn.quiet:hover { background: rgba(28,59,42,.08); }
+a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+.btn:focus-visible { border-radius: 999px; }
+
+main { position: relative; pointer-events: none; padding-top: 4.5rem; }
+section { padding: 1rem max(6vw, 1rem); }
+.card { pointer-events: auto; max-width: 24rem; background: var(--paper); border-radius: 20px; padding: 1.3rem 1.5rem 1.4rem;
+  box-shadow: 0 1px 0 rgba(21,35,27,.06), 0 18px 34px -22px rgba(21,35,27,.45); }
+.card h1 .kicker { display: block; }
+.kicker { font: 600 .76rem/1 "Hanken Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin: 0 0 .7rem; }
+.card h1, .card h2 { font: 700 2rem/1.05 "Gabarito", sans-serif; letter-spacing: -.01em; margin: 0 0 .55rem; color: var(--green); text-wrap: balance; }
+.card h1 { font-size: 2.4rem; }
+.card p { margin: 0; color: var(--mute); }
+.card p + p { margin-top: .6rem; }
+.card .lead { color: var(--ink); }
+.card .price { font: 700 1.25rem/1.2 "Gabarito", sans-serif; color: var(--green); }
+.card .small { font-size: .86rem; }
+.card .addr { font-size: .78rem; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.prices, .steps { list-style: none; margin: .2rem 0 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 1rem; padding: .42rem 0; border-top: 1px solid rgba(21,35,27,.1); }
+.prices li:first-child { border-top: 0; }
+.prices b { font: 700 1rem/1.5 "Gabarito", sans-serif; color: var(--green); white-space: nowrap; }
+.steps { counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 1.5rem 1fr; padding: .22rem 0; }
+.steps li::before { content: counter(s); font: 700 1rem/1.5 "Gabarito", sans-serif; color: var(--red); }
+.credit { margin-top: .9rem !important; padding-top: .7rem; border-top: 1px solid rgba(21,35,27,.1); font-size: .78rem; }
+.pod { height: 12px; width: auto; vertical-align: -1px; margin-right: 7px; color: var(--ink); }
+.hint { display: none; }
+
+/* Only once the 3D world is running: each stop's words sit in one fixed slot and swap as you scroll,
+   so the dog and the words never cross. Without 3D this is an ordinary readable page. */
+.world-on main { padding-top: 0; }
+.world-on section { height: 100vh; height: 100svh; padding: 0; }
+.world-on .hint { display: block; }
+.world-on .card { position: fixed; z-index: 2; left: max(5vw, 1.5rem); top: 50%; width: min(24rem, 36vw);
+  transform: translateY(calc(-50% + 100vh)); pointer-events: none; }   /* waiting below the screen */
+.world-on .card.before { transform: translateY(calc(-50% - 100vh)); }   /* already passed: gone off the top */
+/* fades switch on a frame after start-up, so the stacked cards do not flash on load */
+/* only the panel arriving and the one leaving move; the rest jump unseen */
+.world-ready .card.on, .world-ready .card.out { transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
+.world-on .card.on { transform: translateY(-50%); pointer-events: auto; }
+@media (max-width: 720px) {
+  body { font-size: .95rem; }
+  .mark { font-size: 1.3rem; }
+  .btn .num { display: none; }
+  .world-on .card { left: 12px; right: 12px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; max-width: none;
+    max-height: 52svh; overflow: auto; padding: 1rem 1.15rem 1.1rem; }
+  .world-on .card, .world-on .card.before { transform: translateY(calc(100% + 60px)); }   /* phone: old panel drops away, new one comes up */
+  .world-on .card.on { transform: none; }
+  .world-ready .card.out { transition: transform .25s ease-in; }
+  .world-ready .card.on { transition: transform .4s cubic-bezier(.2, .8, .2, 1) .22s; }
+  .card h1 { font-size: 1.9rem; }
+  .card h2 { font-size: 1.6rem; }
+  .prices li { padding: .3rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .world-ready .card.on, .world-ready .card.out, .btn { transition: none; } }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Dog Walkers of Davenham",
+ "description":"Dog walking, puppy visits, home visits and pet sitting within three miles of Davenham, Northwich. Never more than four dogs on a walk.",
+ "telephone":"+44 7919 356457","email":"info@dogwalkersofdavenham.co.uk",
+ "address":{"@type":"PostalAddress","streetAddress":"6a School Lane","addressLocality":"Hartford, Northwich","addressRegion":"Cheshire","postalCode":"CW8 1PX","addressCountry":"GB"},
+ "areaServed":["Davenham","Kingsmead","Hartford","Moulton"],"priceRange":"£10 to £20",
+ "sameAs":["https://www.facebook.com/dogwalkersofdavenham/"],
+ "makesOffer":[
+  {"@type":"Offer","name":"Dog walking, 1 hour","price":"17.00","priceCurrency":"GBP"},
+  {"@type":"Offer","name":"Puppy visit, 30 minutes","price":"10.00","priceCurrency":"GBP"},
+  {"@type":"Offer","name":"Cat or small animal visit, 30 minutes","price":"10.00","priceCurrency":"GBP"}]}
+</script>
+</head>
+<body>
+<div style="background:#17201B;color:#fff;font:500 14px/1.4 system-ui,sans-serif;padding:9px 20px;position:relative;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;z-index:2147483000"><span style="display:inline-flex;align-items:center;gap:8px"><svg style="height:12px;width:auto;color:#fff" viewBox="0 0 487.5 208.5" role="img" aria-label="Pete Owen Design logo"><path fill="currentColor" d="M487.5,10.6h-41.2v15.5c-15.3-10.6-33.9-16.8-53.8-16.8-30.1,0-57,14.1-74.4,36-17.4-21.9-44.3-36-74.4-36s-57,14.1-74.4,36c-17.4-21.9-44.3-36-74.4-36C44.8,9.4,3.8,48,0,96.9h-.3v100.3h41.2v-14.5c15.3,10.6,33.9,16.8,53.8,16.8,30.1,0,57-14.1,74.4-36,17.4,21.9,44.3,36,74.4,36s57-14.1,74.4-36c17.4,21.9,44.3,36,74.4,36,52.4,0,95.1-42.6,95.1-95.1s0-1.3,0-1.9h0V10.6h0ZM94.6,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8ZM243.5,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8ZM392.4,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8Z"/></svg> Design idea by Pete Owen Design. Not the live Dog Walkers of Davenham website.</span><a href="../index.html" style="color:#fff;font-weight:700">Back to the start</a></div>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top">Dog Walkers<br><span>of Davenham</span></a>
+  <a class="btn" href="tel:07919356457">Call<span class="num"> 07919 356 457</span></a>
+</header>
+
+<main>
+  <section id="door"><div class="card on">
+    <h1><span class="kicker">Dog walking in Davenham, Northwich</span>Come on the walk.</h1>
+    <p class="lead">Ann and Andy walk dogs within three miles of Davenham. Follow one hour out, from your front door and back again.</p>
+    <p class="price">£17.00 an hour</p>
+    <div class="row"><a class="btn" href="tel:07919356457">Call 07919 356 457</a><a class="btn quiet" href="#prices">See the prices</a></div>
+    <p class="small hint">Scroll to set off. Stop and she waits for you.</p>
+  </div></section>
+
+  <section id="van"><div class="card">
+    <p class="kicker">1 · Pick-up</p>
+    <h2>Collected in our own van.</h2>
+    <p class="lead">Air-conditioned, with fitted dog cages, so the ride is as safe as the walk.</p>
+    <p>We cover Davenham, Kingsmead, Hartford and Moulton: anywhere within three miles.</p>
+  </div></section>
+
+  <section id="field"><div class="card">
+    <p class="kicker">2 · The walk</p>
+    <h2>Never more than four dogs.</h2>
+    <p class="lead">“We will never walk more than four dogs at any time.”</p>
+    <p>Off the lead only once we trust your dog's recall and you have signed the off-lead form.</p>
+  </div></section>
+
+  <section id="mud"><div class="card">
+    <p class="kicker">3 · The muddy bit</p>
+    <h2>Towel dried, every time.</h2>
+    <p class="lead">After every walk your dog is towel dried, so there are no muddy paws in the house, and offered plenty of fresh water.</p>
+  </div></section>
+
+  <section id="prices"><div class="card">
+    <p class="kicker">4 · Home again</p>
+    <h2>What it costs.</h2>
+    <ul class="prices">
+      <li><span>Dog walking, 1 hour</span><b>£17.00</b></li>
+      <li><span>Puppy visit, 30 minutes</span><b>£10</b></li>
+      <li><span>Cat or small animal visit, 30 minutes</span><b>£10</b></li>
+      <li><span>Two visits in a day</span><b>£20</b></li>
+      <li><span>Weekend bookings</span><b>£3 extra</b></li>
+      <li><span>Pet sitting, including overnight</span><b>Please ask</b></li>
+    </ul>
+    <p class="small">Additional dogs charged at £7.00. We do not charge to reserve your dog's space.</p>
+  </div></section>
+
+  <section id="who"><div class="card">
+    <p class="kicker">5 · Who has the lead</p>
+    <h2>Ann and Andy.</h2>
+    <p class="lead">Ann is a qualified canine first aider. Her son Andy has walked with her since July 2020 and has a diploma in Animal Welfare from Reaseheath College.</p>
+    <p>Registered with NarpsUK, fully insured and criminal record checked.</p>
+  </div></section>
+
+  <section id="start"><div class="card">
+    <p class="kicker">Start here</p>
+    <h2>From hello to first walk.</h2>
+    <ol class="steps">
+      <li>Get in touch</li>
+      <li>We confirm the cost and availability</li>
+      <li>A confirmation email, with our certificates and booking forms if you would like them</li>
+      <li>We meet you and your dog, and collect any keys</li>
+      <li>Walks begin</li>
+    </ol>
+    <div class="row"><a class="btn" href="tel:07919356457">Call 07919 356 457</a><a class="btn quiet" href="mailto:info@dogwalkersofdavenham.co.uk">Email us</a></div>
+    <p class="small addr">6a School Lane, Hartford, Northwich, Cheshire CW8 1PX</p>
+    <p class="credit"><svg class="pod" viewBox="0 0 487.5 208.5" role="img" aria-label="Pete Owen Design logo"><path fill="currentColor" d="M487.5,10.6h-41.2v15.5c-15.3-10.6-33.9-16.8-53.8-16.8-30.1,0-57,14.1-74.4,36-17.4-21.9-44.3-36-74.4-36s-57,14.1-74.4,36c-17.4-21.9-44.3-36-74.4-36C44.8,9.4,3.8,48,0,96.9h-.3v100.3h41.2v-14.5c15.3,10.6,33.9,16.8,53.8,16.8,30.1,0,57-14.1,74.4-36,17.4,21.9,44.3,36,74.4,36s57-14.1,74.4-36c17.4,21.9,44.3,36,74.4,36,52.4,0,95.1-42.6,95.1-95.1s0-1.3,0-1.9h0V10.6h0ZM94.6,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8ZM243.5,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8ZM392.4,158.2c-29.7,0-53.8-24.2-53.8-53.8s24.2-53.8,53.8-53.8,53.8,24.2,53.8,53.8-24.2,53.8-53.8,53.8Z"/></svg>Concept design by Pete Owen Design. Not the live Dog Walkers of Davenham website.</p>
+  </div></section>
+</main>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));           // shortest way round
+const ease = (dt, k) => 1 - Math.exp(-dt * k);                    // frame-rate independent smoothing
+const mats = {}, mat = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
+function mesh(geo, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geo, typeof m === "number" ? mat(m) : m); o.position.set(x, y, z); o.castShadow = true; return o; }
+const group = (x, z, ry, ...kids) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.add(...kids); return g; };
+const Cyl = (a, b, h, n) => new THREE.CylinderGeometry(a, b, h, n);
+const Ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+const Box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+const flat = (geo, c, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); return o; };
+
+const WOOD = 0x8B6A4E, CREAM = 0xF6F1E7, RED = 0xBF3F17, DEEP = 0x1C3B2A, YELLOW = 0xF2C230, DARK = 0x1E1B19, GLASS = 0xB7D3D9, STONE = 0xB5B7A8;
+
+// The path. Stops are 16 apart, each at the leftmost point of a bend, so the scenery for a stop sits in the bay to its right.
+const A = 2, GAP = 16, K = Math.PI * 2 / GAP, STOPS = 7, ZEND = GAP * (STOPS - 1), HALF = .8;
+const px = z => -A * Math.cos(K * z), slope = z => A * K * Math.sin(K * z);
+
+// Words painted on signs. Drawn again once the web font has arrived.
+function label(text, w, h, bg = "#FBFCF9", fg = "#1C3B2A") {
+  const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * h / w);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const draw = () => { const x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); } x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
+    let s = c.height * .62; do { x.font = `700 ${s}px Gabarito, sans-serif`; s *= .94; } while (x.measureText(text).width > c.width * .88);
+    x.fillText(text, c.width / 2, c.height * .54); tex.needsUpdate = true; };
+  draw(); document.fonts.load("700 40px Gabarito").then(draw, () => {});
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg }));
+}
+
+function makeDog(coat, ear, white, collar, scale = 1) {
+  const PAW = new THREE.MeshLambertMaterial({ color: white, flatShading: true });        // its own material, so paws can get muddy
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); root.scale.setScalar(scale);   // body pivots at the hips
+  const torso = mesh(Cyl(.27, .23, .9, 6), coat, 0, .02, .42); torso.rotation.x = Math.PI / 2; body.add(torso);
+  const bib = mesh(Ico(.2), white, 0, -.07, .84); bib.scale.set(.95, 1, .6); body.add(bib);
+  const leg = (x, z) => { const g = new THREE.Group(); g.position.set(x, -.05, z);
+    g.add(mesh(Box(.11, .36, .12), coat, 0, -.18, 0), mesh(Box(.13, .1, .17), PAW, 0, -.4, .02)); body.add(g); return g; };
+  const FL = leg(.15, .74), FR = leg(-.15, .74), BL = leg(.15, .06), BR = leg(-.15, .06);
+  const tail = new THREE.Group(); tail.position.set(0, .16, 0);
+  tail.add(mesh(new THREE.ConeGeometry(.065, .42, 5), coat, 0, .21, 0), mesh(new THREE.ConeGeometry(.036, .15, 5), white, 0, .36, 0)); body.add(tail);
+  const neck = new THREE.Group(); neck.position.set(0, .2, .8); body.add(neck);
+  const nk = mesh(Cyl(.13, .17, .3, 6), coat, 0, .08, .03); nk.rotation.x = .5; neck.add(nk);
+  const col = mesh(new THREE.TorusGeometry(.17, .035, 5, 10), collar, 0, .03, .01); col.rotation.x = Math.PI / 2 + .5; neck.add(col);
+  neck.add(mesh(Ico(.035), YELLOW, 0, -.07, .17));
+  const head = new THREE.Group(); head.position.set(0, .26, .12); neck.add(head);
+  const skull = mesh(Ico(.23, 1), coat); skull.scale.set(1, .93, 1.05); head.add(skull);
+  const snout = mesh(Cyl(.08, .125, .26, 6), white, 0, -.06, .27); snout.rotation.x = Math.PI / 2; head.add(snout);
+  head.add(mesh(Ico(.05), DARK, 0, -.035, .4), mesh(Ico(.035, 1), DARK, .105, .05, .19), mesh(Ico(.035, 1), DARK, -.105, .05, .19));
+  const ears = [1, -1].map(s => { const g = new THREE.Group(); g.position.set(.2 * s, .1, -.02);
+    const e = mesh(Cyl(.07, .115, .36, 5), ear, 0, -.17, 0); e.scale.x = .5; g.add(e); head.add(g); return g; });
+  return { root, body, FL, FR, BL, BR, tail, neck, head, ears, PAW };
+}
+// One pose for every dog: s is how far into a sit (0 standing, 1 sitting), swing is the trot.
+function pose(d, o) {
+  const s = o.s;
+  d.body.position.set(0, .5 - .28 * s + o.bob, -.38); d.body.rotation.set(-.62 * s, 0, o.sway);
+  d.FL.rotation.x = o.swing + .62 * s; d.FR.rotation.x = -o.swing + .62 * s; d.FL.scale.y = d.FR.scale.y = 1 + .35 * s;   // front legs stay planted in the sit
+  d.BL.rotation.set(-o.swing - .35 * s, 0, .35 * s); d.BR.rotation.set(o.swing - .35 * s, 0, -.35 * s); d.BL.scale.y = d.BR.scale.y = 1 - .15 * s;
+  d.tail.rotation.set(-1.1 - .35 * s + .25 * o.run, 0, o.wag);
+  d.neck.rotation.x = .62 * s; d.head.rotation.set(o.pitch, o.look, o.roll);
+  d.ears.forEach((e, i) => { e.rotation.z = (i ? -1 : 1) * (.2 + o.ear); e.rotation.x = -.5 * o.run; });
+}
+
+function tree(kind, r) {
+  const g = new THREE.Group(), G = [0x4F9D69, 0x3E8259, 0x79B77A], pick = () => G[Math.floor(r() * 3)];
+  if (kind === 0) { g.add(mesh(Cyl(.1, .14, .5, 5), WOOD, 0, .25, 0)); const m = pick();
+    [[.75, 1.0, .9], [.58, .9, 1.45], [.4, .8, 1.95]].forEach(([w, h, y]) => g.add(mesh(new THREE.ConeGeometry(w, h, 6), m, 0, y, 0))); }
+  else if (kind === 1) { const a = mesh(Ico(.75), pick(), 0, 1.35, 0); a.scale.y = .9; g.add(mesh(Cyl(.09, .13, .9, 5), WOOD, 0, .45, 0), a, mesh(Ico(.45), pick(), .45, 1.05, .2)); }
+  else if (kind === 2) g.add(bush(pick(), .42), mesh(Ico(.28), pick(), .38, .18, .1));
+  else { const a = mesh(new THREE.DodecahedronGeometry(.36), STONE, 0, .18, 0); a.scale.set(1.2, .7, 1); g.add(a); }
+  g.rotation.y = r() * 6.3; g.scale.setScalar(.8 + r() * .6); return g;
+}
+function bush(c, r, x = 0, z = 0) { const b = mesh(Ico(r), c, x, r * .62, z); b.scale.y = .75; return b; }
+
+function house() {
+  const g = new THREE.Group(), roof = new THREE.Group(), cone = mesh(new THREE.ConeGeometry(2.45, 1.3, 4), 0x35634B); cone.rotation.y = Math.PI / 4;
+  roof.add(cone); roof.position.y = 2.55; roof.scale.z = .86;
+  g.add(mesh(Box(3, 1.9, 2.5), 0xF4EEE2, 0, .95, 0), roof, mesh(Box(.36, .9, .36), 0xC99A7A, .85, 2.6, -.35),
+    mesh(Box(.56, 1.02, .08), RED, -.55, .51, 1.26), mesh(Ico(.035), YELLOW, -.37, .52, 1.31), mesh(Box(.95, .1, .42), STONE, -.55, .05, 1.46),
+    mesh(Box(.74, .74, .05), 0xFBFCF9, .7, 1.08, 1.25), mesh(Box(.6, .6, .07), GLASS, .7, 1.08, 1.26), mesh(Box(.04, .6, .09), 0xFBFCF9, .7, 1.08, 1.26), mesh(Box(.6, .04, .09), 0xFBFCF9, .7, 1.08, 1.26));
+  return g;
+}
+function van() {
+  const g = new THREE.Group(), TYRE = 0x26302B;
+  // an outline drawn side-on as [z, y] and pushed across the van's width
+  const side = (pts, w, c) => { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))), { depth: w, bevelEnabled: false });
+    geo.translate(0, 0, -w / 2); geo.rotateY(-Math.PI / 2); return mesh(geo, c); };
+  const wheel = (x, z) => { const w = new THREE.Group(); w.position.set(x, .3, z); w.rotation.z = Math.PI / 2; w.add(mesh(Cyl(.3, .3, .2, 12), TYRE), mesh(Cyl(.14, .14, .23, 8), 0xD9D4C8)); return w; };
+  const screen = mesh(Box(1.3, .6, .03), GLASS, 0, 1.327, .969); screen.rotation.x = -.675;
+  const name = [["Dog Walkers", 1.34, "#1C3B2A"], ["of Davenham", 1.03, "#BF3F17"]].map(([t, y, c]) => { const n = label(t, 1.4, .34, null, c); n.rotation.y = Math.PI / 2; n.position.set(.756, y, -.68); return n; });
+  g.add(side([[-1.5, .38], [1.6, .38], [1.6, .9], [1.2, 1.02], [.72, 1.62], [-1.42, 1.62], [-1.5, 1.52]], 1.5, CREAM),
+    side([[.15, 1.12], [1.0, 1.12], [.78, 1.48], [.15, 1.48]], 1.54, GLASS), screen, ...name,           // cab side windows, windscreen
+    mesh(Box(1.54, .2, 3.14), DEEP, 0, .5, .05), mesh(Box(1.58, .12, .1), TYRE, 0, .43, 1.64),      // green band, bumper
+    mesh(Box(.5, .1, .04), TYRE, 0, .74, 1.61), mesh(Box(.24, .12, .04), YELLOW, .5, .74, 1.61), mesh(Box(.24, .12, .04), YELLOW, -.5, .74, 1.61),
+    mesh(Box(.1, .12, .06), TYRE, .82, 1.2, 1.02), mesh(Box(.1, .12, .06), TYRE, -.82, 1.2, 1.02),   // wing mirrors
+    mesh(Box(.02, .62, .02), 0xD9D4C8, .752, .96, .1),                                               // side door seam
+    mesh(Box(.6, .09, .7), 0xD9D4C8, 0, 1.665, -.55),                                                // air-conditioning unit on the roof
+    wheel(.72, 1.05), wheel(-.72, 1.05), wheel(.72, -.95), wheel(-.72, -.95));
+  return g;
+}
+function fingerpost(arms, h = 2.3) {                               // arms: [words, height, turn, side]
+  const g = new THREE.Group(); g.add(mesh(Cyl(.055, .07, h, 6), WOOD, 0, h / 2, 0), mesh(Ico(.1), YELLOW, 0, h + .05, 0));
+  arms.forEach(([text, y, ry, side]) => { const a = new THREE.Group(); a.position.y = y; a.rotation.y = ry;
+    const words = label(text, 1.2, .26); words.position.set(.68 * side, 0, .035); a.add(mesh(Box(1.3, .28, .05), 0xFBFCF9, .68 * side, 0, 0), words); g.add(a); });
+  return g;
+}
+function fence(len) { const g = new THREE.Group(); g.add(mesh(Box(len, .06, .04), WOOD, 0, .28, 0), mesh(Box(len, .06, .04), WOOD, 0, .5, 0));
+  for (let x = -len / 2; x <= len / 2 + .01; x += len / Math.round(len)) g.add(mesh(Box(.09, .68, .09), WOOD, x, .34, 0)); return g; }
+function bench() {
+  const g = new THREE.Group(), boot = (c, x, s) => { const b = new THREE.Group(); b.position.set(x, 0, .62); b.scale.setScalar(s); b.rotation.y = x * .3;
+    b.add(mesh(Box(.15, .34, .16), c, 0, .23, 0), mesh(Box(.16, .12, .3), c, 0, .06, .07)); return b; };
+  const lead = mesh(new THREE.TorusGeometry(.11, .02, 4, 8), RED, .98, .62, -.2); lead.rotation.y = Math.PI / 2;
+  g.add(mesh(Box(1.9, .08, .55), WOOD, 0, .5, 0), mesh(Box(1.9, .42, .07), WOOD, 0, .86, -.27), lead,
+    ...[-.85, .85].flatMap(x => [mesh(Box(.08, .5, .08), WOOD, x, .25, .2), mesh(Box(.08, 1.05, .08), WOOD, x, .52, -.27)]),
+    mesh(Cyl(.06, .06, .3, 6), DEEP, .55, .69, .05), mesh(Cyl(.045, .045, .06, 6), CREAM, .55, .87, .05),
+    boot(0x35634B, -.62, 1.1), boot(0x35634B, -.38, 1.1), boot(RED, .2, 1), boot(RED, .42, 1));       // two pairs of wellies: two walkers
+  return g;
+}
+function phoneBox() {
+  const g = new THREE.Group(), cap = mesh(Cyl(.3, .6, .2, 4), RED, 0, 2.36, 0); cap.rotation.y = Math.PI / 4;
+  const sign = label("TELEPHONE", .66, .14, "#FBFCF9", "#15231B"); sign.position.set(0, 1.97, .465);
+  g.add(mesh(Box(.9, 2.1, .9), RED, 0, 1.05, 0), mesh(Box(.98, .16, .98), RED, 0, 2.18, 0), cap, sign,
+    mesh(Box(.62, 1.4, .04), 0xDCE9E6, 0, 1.0, .45), mesh(Box(.04, 1.4, .62), 0xDCE9E6, .45, 1.0, 0), mesh(Box(.04, 1.4, .06), RED, 0, 1.0, .47),
+    ...[.65, 1.0, 1.35].map(y => mesh(Box(.62, .04, .06), RED, 0, y, .47)));
+  return g;
+}
+
+function main() {
+  const canvas = document.getElementById("world");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+  catch (e) { canvas.remove(); return; }                         // no 3D on this device: the words still read as a normal page
+  document.documentElement.classList.add("world-on");
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("world-ready")));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xCDE7D1);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xCDE7D1, 2.1));
+  const sun = new THREE.DirectionalLight(0xfff4e0, 2.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006;
+  scene.add(sun, sun.target);
+
+  // Flat things on the ground: field, lay-by, stream, path, mud. The ground is the page colour itself;
+  // the last sheet only catches shadows (the Seoul poster look).
+  const fieldPatch = flat(new THREE.CircleGeometry(1, 9), 0xBEE3B4, 1.6, .004, GAP * 2 - .2); fieldPatch.scale.set(3.9, 3.3, 1); scene.add(fieldPatch);
+  const ribbon = (z0, z1, n, at, half, y, c) => { const pos = [], idx = [];
+    for (let i = 0; i <= n; i++) { const [x, z, tx, tz] = at(z0 + (z1 - z0) * i / n), l = Math.hypot(tx, tz);
+      pos.push(x + tz / l * half, y, z - tx / l * half, x - tz / l * half, y, z + tx / l * half); if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+    scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }))); };
+  const STREAM = GAP * 2.5;
+  ribbon(-18, 18, 60, x => [x, STREAM + Math.sin(x * .55) * .45, 1, Math.cos(x * .55) * .25], .5, .006, 0x9CCDE2);       // the stream runs across
+  ribbon(-1.75, ZEND + 1.3, 500, z => [px(z), z, slope(z), 1], HALF, .01, 0xF5EACB);                                      // the path
+  [[42.6, -.25, .36], [43.6, .3, .3], [44.7, -.1, .42], [45.7, .32, .28], [46.5, -.3, .26]].forEach(([z, dx, r], i) => { const m = flat(new THREE.CircleGeometry(r, 7), i % 2 ? 0x8C6F52 : 0x9E8062, px(z) + dx, .014, z); m.scale.y = .7; m.rotation.z = i; scene.add(m); });
+  scene.add(flat(new THREE.CircleGeometry(HALF, 16), 0xF5EACB, px(ZEND + 1.3), .01, ZEND + 1.3));   // round end to the path
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(260, 300), new THREE.ShadowMaterial({ opacity: .17 }));
+  shade.rotation.x = -Math.PI / 2; shade.position.set(0, .02, ZEND / 2); shade.receiveShadow = true; scene.add(shade);
+
+  // ---- The seven stops. Stop i is at z = 16 i, x = -2. ----
+  const S = i => GAP * i;
+  // 0 Your front door: the path starts at the step.
+  scene.add(group(-2, -3.2, 0, house()), group(-3.7, -.9, 0, fence(2)), group(-.3, -.9, 0, fence(2)),
+    bush(0x4F9D69, .5, -4.1, -1.7), bush(0x79B77A, .38, -3.4, -1.75), bush(0x3E8259, .46, .2, -1.75), bush(0x79B77A, .34, -.45, -1.7));
+  // 1 The van, in a lay-by, with a fingerpost for the three places they name.
+  const parked = group(.78, S(1) + .4, -.75, van(), flat(new THREE.PlaneGeometry(2, 3.5), 0xBAC6BE, 0, .004, .02)); parked.scale.setScalar(.9);   // sized to stay clear of the path and inside a phone screen
+  scene.add(parked, group(0, S(1) - 1.9, 0, fingerpost([["Kingsmead", 1.7, .2, 1], ["Hartford", 1.38, -.25, -1], ["Moulton", 1.06, .12, 1]], 1.92)));
+  // 2 The field: three dogs waiting, so ours makes four and never five.
+  scene.add(group(2.7, S(2) - 3.1, -.1, fence(4)), group(-2.8, S(2) - 3.1, .1, fence(2)), group(4.6, S(2) - .9, 1.3, fence(4)), mesh(Ico(.09, 1), 0xD6E04A, .1, .09, S(2) + 1.5));
+  const pack = [[0x2B2B2D, 0x1E1B19, CREAM, 0x3B7FA6, 1, .35, S(2) - 1.2, -.9, 1], [0xD9A650, 0xC08A3A, 0xF2DFB0, DEEP, 1.08, 1.3, S(2) + .3, -1.2, 1], [0xF1ECE2, 0xB88A5E, 0xFFFFFF, YELLOW, .72, .5, S(2) + .9, -.6, 0]]
+    .map(([coat, ear, white, collar, sc, x, z, ry, sit], i) => { const d = makeDog(coat, ear, white, collar, sc); d.root.position.set(x, 0, z); d.root.rotation.y = ry; d.sit = sit; d.off = i * 2.1; scene.add(d.root); return d; });
+  // 3 The muddy bit: a plank bridge over the stream, puddles, then a towel on a rail and a bowl of water.
+  for (let i = -2; i <= 2; i++) scene.add(mesh(Box(2, .08, .3), WOOD, px(STREAM), .06, STREAM + i * .36));
+  const bowl = group(-.75, S(3) + .75, 0, mesh(Cyl(.24, .18, .13, 8), 0x7FA6B5, 0, .065, 0), mesh(Cyl(.2, .2, .02, 8), 0xCFE9F2, 0, .135, 0));
+  scene.add(bowl, group(.15, S(3) - .5, -.35, mesh(Cyl(.045, .045, .85, 5), WOOD, -.55, .42, 0), mesh(Cyl(.045, .045, .85, 5), WOOD, .55, .42, 0), mesh(Box(1.2, .05, .05), WOOD, 0, .82, 0),
+    mesh(Box(.62, .5, .03), RED, 0, .6, .045), mesh(Box(.62, .34, .03), RED, 0, .68, -.045), mesh(Box(.62, .06, .035), CREAM, 0, .45, .047)));
+  // 4 Home again: the same house, with stepping stones from the path.
+  scene.add(group(1.15, S(4) - .9, -.4, house()), ...[[-.9, .55], [-.45, .95], [.05, 1.15]].map(([x, z]) => mesh(Cyl(.2, .2, .04, 6), STONE, x, .03, S(4) + z)), bush(0x4F9D69, .42, 2.9, S(4) + .7));
+  // 5 Who has the lead: a bench with two pairs of wellies. (No likeness of Ann or Andy is invented.)
+  scene.add(group(.25, S(5) - .7, -.35, bench()));
+  // 6 Start here: the path ends at a phone box and a fingerpost.
+  scene.add(group(.3, S(6) - .9, -.3, phoneBox()), group(-3.5, S(6) - .6, 0, fingerpost([["Start here", 1.75, -.12, 1]], 2.05)), group(-3.7, S(6) + 1.6, 0, fence(2)));
+
+  // Trees, bushes and rocks, kept off the path, the stream and each stop's bay (fixed seed, so it looks the same every visit).
+  let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (let i = 0; i < 300; i++) { const x = (rnd() - .5) * 28, z = -12 + rnd() * (ZEND + 22), k = rnd(), near = Math.abs(z - GAP * Math.round(z / GAP));
+    if (Math.abs(x - px(clamp(z, -1.7, ZEND + 1.3))) < 2.3 || Math.abs(z - STREAM) < 1.5 || (near < 4.8 && x > -3.6 && x < 6.2) || (z < 1 && x > -5.5 && x < 1.5)) continue;
+    const t = tree(k < .42 ? 0 : k < .66 ? 1 : k < .85 ? 2 : 3, rnd); t.position.set(x, 0, z); scene.add(t); }
+
+  const dog = makeDog(0x7B4B2C, 0x5A351E, CREAM, RED); scene.add(dog.root);   // a guess at a chocolate-and-white sprocker; Skye's real colouring is not on their site
+  const CLEAN = new THREE.Color(CREAM), MUD = new THREE.Color(0x8C6F52);
+
+  // Camera: flat (no perspective), looking down from the front. The dog sits off-centre so the words have their own space,
+  // and each stop nudges the view towards its own scenery.
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200), EL = .8, DIR = new THREE.Vector3(0, Math.sin(EL), Math.cos(EL)).multiplyScalar(60);
+  const NUDGE = [[0, -1.7], [1.8, 0], [1.6, -.3], [.9, 0], [1.6, -.4], [1.1, -.2], [.7, 0]];
+  const ZOOM = +new URLSearchParams(location.search).get("h");   // ?h=3 gives a close-up, for checking the models
+  let wide = true;
+  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false);
+    wide = w > 720; const H = ZOOM || (wide ? 7 : 11), W = H * w / h, fx = wide ? .13 : 0, fy = wide ? .08 : -.06;
+    camera.left = -W * (.5 + fx); camera.right = W * (.5 - fx); camera.top = H * (.5 + fy); camera.bottom = -H * (.5 - fy); camera.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(canvas); size();
+
+  // Pointer: the dog only glances at a mouse that has moved recently. Touch gets the wag, not the glance.
+  const ptr = new THREE.Vector2(), ptrAt = new THREE.Vector3(), ray = new THREE.Raycaster(), headPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.7), v3 = new THREE.Vector3();
+  let ptrTime = -10, wag = 0, hop = 0, vy = 0;
+  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); ptrTime = clock.elapsedTime; }, { passive: true });
+  addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest(".card, .bar")) return;
+    v3.copy(dog.root.position).setY(.6).project(camera);
+    if (Math.hypot((v3.x * .5 + .5) * innerWidth - e.clientX, (-v3.y * .5 + .5) * innerHeight - e.clientY) > 110) return;
+    wag = 1.8; if (hop === 0 && !still) vy = 3.6; });
+
+  // Words: one card showing at a time. Tabbing into a hidden card scrolls to its stop.
+  const cards = [...document.querySelectorAll(".card")];
+  cards.forEach(c => c.addEventListener("focusin", () => { if (!c.classList.contains("on")) c.parentElement.scrollIntoView(); }));
+
+  const clock = new THREE.Clock(), focus = new THREE.Vector3();
+  let z = 0, dir = 1, yaw = 0, phase = 0, sit = 1, idle = 1, speed = 0, tilt = 0, tiltIn = 3, shown = 0, first = true, hLook = 0, hPitch = 0, hRoll = 0;
+  const progress = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max, 0, 1) : 0; };
+
+  function tick() {
+    requestAnimationFrame(tick);
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, p = progress();
+    const on = Math.round(p * (STOPS - 1));
+    if (on !== shown) { cards.forEach((c, i) => { c.classList.toggle("before", i < on); c.classList.toggle("out", i === shown); }); cards[shown].classList.remove("on"); cards[on].classList.add("on"); shown = on; }
+
+    // The dog chases the scroll position at a dog's pace: trot, or sprint to catch up after a big flick.
+    const target = ZEND * p;
+    let step = clamp((target - z) * ease(dt, 5), -20 * dt, 20 * dt);
+    if (still || first) step = target - z;
+    const len = Math.hypot(slope(z), 1); z += step; speed = first || !dt ? 0 : step * len / dt;   // two frames on the same instant must not divide by zero (the dog would vanish)
+    if (Math.abs(speed) > .3 && !still) { dir = Math.sign(speed); idle = 0; } else idle += dt;
+    if (idle > .25) dir = 1;                                      // once stopped she turns to face you before she sits
+    const move = still ? 0 : clamp(Math.abs(speed) / 1.5, 0, 1), run = clamp((Math.abs(speed) - 6) / 10, 0, 1);
+    phase += Math.abs(step) * len * 5.2;
+    sit += ((idle > .45 ? 1 : 0) - sit) * (still ? 1 : ease(dt, 8));
+
+    const x = px(z);
+    yaw += wrap(Math.atan2(slope(z) * dir, dir) - yaw) * (still || first ? 1 : ease(dt, 9));
+    if (hop > 0 || vy !== 0) { hop += vy * dt; vy -= 16 * dt; if (hop <= 0) { hop = 0; vy = 0; } }
+    dog.root.position.set(x, hop, z); dog.root.rotation.y = yaw;
+    dog.PAW.color.lerpColors(CLEAN, MUD, smooth(42.2, 43.2, z) * (1 - smooth(47.3, 48, z)));   // muddy after the puddles, clean again at the towel
+
+    // Head: level in the sit, turned to the viewer (or to a mouse that has just moved), with the odd head tilt.
+    let tx = 0, tz = 1, w = sit;
+    if (t - ptrTime < 2.5) { ray.setFromCamera(ptr, camera); if (ray.ray.intersectPlane(headPlane, ptrAt)) { tx = ptrAt.x - x; tz = ptrAt.z - z; w = Math.max(sit, .35); } }
+    tiltIn -= dt; if (tiltIn < 0) { tiltIn = 4 + Math.random() * 4; tilt = still ? 0 : (Math.random() < .5 ? -1 : 1) * 1.3; }
+    if (tilt !== 0) tilt -= Math.sign(tilt) * Math.min(Math.abs(tilt), dt);
+    const k = ease(dt, 7);
+    hLook += (clamp(wrap(Math.atan2(tx, tz) - yaw), -1.25, 1.25) * w - hLook) * k;
+    hPitch += ((-.3 * sit + Math.sin(phase * 2) * .04 * move) - hPitch) * k;
+    hRoll += (clamp(tilt, -.32, .32) * sit - hRoll) * k;
+    if (wag > 0) wag -= dt;
+    pose(dog, { s: sit, swing: Math.sin(phase) * (.5 + .25 * run) * move * (1 - sit), bob: Math.abs(Math.sin(phase)) * .04 * move, sway: Math.sin(phase) * .035 * move, run,
+      wag: still ? 0 : Math.sin(t * (wag > 0 ? 24 : sit > .5 ? 7 : 15)) * (wag > 0 ? .95 : sit > .5 ? .5 : .3),
+      look: hLook, pitch: hPitch, roll: hRoll, ear: Math.abs(Math.sin(phase)) * .3 * move + .5 * run });
+
+    // The three in the field watch her come and go, and wag harder when she is close.
+    pack.forEach(d => { const near = 1 - smooth(3, 9, Math.abs(z - S(2))), a = clamp(wrap(Math.atan2(x - d.root.position.x, z - d.root.position.z) - d.root.rotation.y), -1.2, 1.2);
+      pose(d, { s: d.sit, swing: 0, bob: 0, sway: 0, run: 0, ear: 0, pitch: -.25 * d.sit, roll: 0, look: a,
+        wag: still ? 0 : Math.sin(t * (6 + 12 * near) + d.off) * (.3 + .6 * near) }); });
+
+    // Camera and sun follow the dog, a little behind, looking a little ahead down the path.
+    const u = clamp(z / GAP, 0, STOPS - 1), i = Math.min(Math.floor(u), STOPS - 2), fr = smooth(0, 1, u - i), m = wide ? .45 : 1;
+    v3.set(x + (NUDGE[i][0] + (NUDGE[i + 1][0] - NUDGE[i][0]) * fr) * m, 0, z + (wide ? 1.2 : 0) + (NUDGE[i][1] + (NUDGE[i + 1][1] - NUDGE[i][1]) * fr) * m);
+    if (first) focus.copy(v3); else focus.lerp(v3, ease(dt, 10));
+    camera.position.copy(focus).add(DIR); camera.lookAt(focus);
+    sun.position.set(focus.x - 7, 14, focus.z + 6); sun.target.position.copy(focus);
+    first = false;
+    window.dogTest = { z, speed, sit, yaw, shown, wag, hop };     // for checking from the browser console
+    renderer.render(scene, camera);
+  }
+  tick();
+}
+main();
+</script>
+</body>
+</html>

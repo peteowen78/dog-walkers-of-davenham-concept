@@ -45,6 +45,7 @@ section { padding: 1rem max(6vw, 1rem); }
 .card .small { font-size: .86rem; }
 .card .addr { font-size: .78rem; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.row + p { margin-top: .6rem; }   /* breathing room between buttons and the line under them */
 .prices, .steps { list-style: none; margin: .2rem 0 0; padding: 0; }
 .prices li { display: flex; justify-content: space-between; gap: 1rem; padding: .42rem 0; border-top: 1px solid rgba(21,35,27,.1); }
 .prices li:first-child { border-top: 0; }
@@ -52,7 +53,7 @@ section { padding: 1rem max(6vw, 1rem); }
 .steps { counter-reset: s; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 1.5rem 1fr; padding: .22rem 0; }
 .steps li::before { content: counter(s); font: 700 1rem/1.5 "Gabarito", sans-serif; color: var(--red); }
-.credit { margin-top: .9rem !important; padding-top: .7rem; border-top: 1px solid rgba(21,35,27,.1); font-size: .78rem; }
+.credit { margin-top: .75rem !important; padding-top: .6rem; border-top: 1px solid rgba(21,35,27,.1); font-size: .78rem; }
 .pod { height: 12px; width: auto; vertical-align: -1px; margin-right: 7px; color: var(--ink); }
 .hint { display: none; }
 
@@ -73,7 +74,7 @@ section { padding: 1rem max(6vw, 1rem); }
   .mark { font-size: 1.3rem; }
   .btn .num { display: none; }
   .world-on .card { left: 12px; right: 12px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; max-width: none;
-    max-height: 52svh; overflow: auto; padding: 1rem 1.15rem 1.1rem; }
+    max-height: 53svh; overflow: auto; padding: 1rem 1.15rem 1.1rem; }
   .world-on .card, .world-on .card.before { transform: translateY(calc(100% + 60px)); }   /* phone: old panel drops away, new one comes up */
   .world-on .card.on { transform: none; }
   .world-ready .card.out { transition: transform .25s ease-in; }

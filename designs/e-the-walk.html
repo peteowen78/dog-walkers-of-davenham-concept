@@ -15,7 +15,7 @@
 html { scroll-behavior: smooth; }
 html, body { margin: 0; }
 body { background: var(--ground); color: var(--ink); font: 400 1.02rem/1.5 "Hanken Grotesk", system-ui, sans-serif; }
-#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#world { position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100lvh; display: block; }   /* lvh: no resize (and no blank frame) when a phone hides its address bar */
 
 .bar { position: sticky; z-index: 3; top: 0; height: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0 max(4vw, .9rem); pointer-events: none; }
 .bar > * { pointer-events: auto; margin-top: .8rem; }
@@ -374,18 +374,21 @@ function main() {
   const NUDGE = [[0, -1.7], [1.8, 0], [1.6, -.3], [.9, 0], [1.6, -.4], [1.1, -.2], [.7, 0]];
   const ZOOM = +new URLSearchParams(location.search).get("h");   // ?h=3 gives a close-up, for checking the models
   let wide = true;
+  // The view is scaled to the smallest screen height (address bar showing) and pinned to the top, so when the bar goes it only shows more at the bottom.
+  const ruler = document.createElement("div"); ruler.id = "svh-ruler"; ruler.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none"; document.body.append(ruler);
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false);
-    wide = w > 720; const H = ZOOM || (wide ? 7 : 11), W = H * w / h, fx = wide ? .13 : 0, fy = wide ? .08 : -.06;
-    camera.left = -W * (.5 + fx); camera.right = W * (.5 - fx); camera.top = H * (.5 + fy); camera.bottom = -H * (.5 - fy); camera.updateProjectionMatrix(); }
-  new ResizeObserver(size).observe(canvas); size();
+    wide = w > 720; const ref = ruler.offsetHeight || h, H = ZOOM || (wide ? 7 : 11), W = H * w / ref, fx = wide ? .13 : 0, fy = wide ? .08 : -.06;
+    camera.left = -W * (.5 + fx); camera.right = W * (.5 - fx); camera.top = H * (.5 + fy); camera.bottom = camera.top - H * h / ref; camera.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(() => { size(); if (window.dogTest) renderer.render(scene, camera); });   // redraw at once: resizing wipes the picture
+  ro.observe(canvas); ro.observe(ruler); size();
 
   // Pointer: the dog only glances at a mouse that has moved recently. Touch gets the wag, not the glance.
   const ptr = new THREE.Vector2(), ptrAt = new THREE.Vector3(), ray = new THREE.Raycaster(), headPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.7), v3 = new THREE.Vector3();
   let ptrTime = -10, wag = 0, hop = 0, vy = 0;
-  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); ptrTime = clock.elapsedTime; }, { passive: true });
+  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / canvas.clientHeight * 2 - 1)); ptrTime = clock.elapsedTime; }, { passive: true });
   addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest(".card, .bar")) return;
     v3.copy(dog.root.position).setY(.6).project(camera);
-    if (Math.hypot((v3.x * .5 + .5) * innerWidth - e.clientX, (-v3.y * .5 + .5) * innerHeight - e.clientY) > 110) return;
+    if (Math.hypot((v3.x * .5 + .5) * innerWidth - e.clientX, (-v3.y * .5 + .5) * canvas.clientHeight - e.clientY) > 110) return;
     wag = 1.8; if (hop === 0 && !still) vy = 3.6; });
 
   // Words: one card showing at a time. Tabbing into a hidden card scrolls to its stop.
